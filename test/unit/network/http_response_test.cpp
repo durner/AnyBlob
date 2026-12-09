@@ -32,6 +32,12 @@ TEST_CASE("http_response") {
     REQUIRE(unknown.getObjectSize() == 0);
     auto chunked = HttpResponse::deserialize("HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n");
     REQUIRE(chunked.getObjectSize() == 0);
+
+    // A reason phrase is optional, use plain number as fallback
+    REQUIRE(HttpResponse::deserialize("HTTP/1.1 503 Slow Down\r\n\r\n").code == HttpResponse::Code::SLOW_DOWN_503);
+    REQUIRE(HttpResponse::checkRetryable(HttpResponse::deserialize("HTTP/1.1 503 Busy\r\n\r\n").code));
+    REQUIRE(HttpResponse::checkRetryable(HttpResponse::deserialize("HTTP/1.1 500\r\n\r\n").code));
+    REQUIRE(HttpResponse::deserialize("HTTP/1.1 599 Odd\r\n\r\n").code == HttpResponse::Code::UNKNOWN);
 }
 //---------------------------------------------------------------------------
 } // namespace anyblob::network::test
