@@ -1,5 +1,4 @@
 #include "network/http_response.hpp"
-#include <charconv>
 #include <chrono>
 #include <map>
 #include <stdexcept>
@@ -91,6 +90,20 @@ HttpResponse HttpResponse::deserialize(string_view data)
                 const string_view responseCode = getResponseCode(static_cast<Code>(code));
                 if (line.starts_with(responseCode)) {
                     response.code = static_cast<Code>(code);
+                }
+            }
+            // The reason phrase is optional and may vary - use plain number as fallback
+            if (response.code == Code::UNKNOWN && line.size() >= 3) {
+                // Only accept 3 digits (with space)
+                const auto isDigit = [](char c) { return c >= '0' && c <= '9'; };
+                if (isDigit(line[0]) && isDigit(line[1]) && isDigit(line[2]) && (line.size() == 3 || line[3] == ' ')) {
+                    const auto number = static_cast<uint16_t>((line[0] - '0') * 100 + (line[1] - '0') * 10 + (line[2] - '0'));
+                    for (auto code = static_cast<uint8_t>(Code::OK_200); code <= static_cast<uint8_t>(Code::GATEWAY_TIMEOUT_504); code++) {
+                        if (getResponseCodeNumber(static_cast<Code>(code)) == number) {
+                            response.code = static_cast<Code>(code);
+                            break;
+                        }
+                    }
                 }
             }
         } else {
