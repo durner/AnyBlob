@@ -139,6 +139,13 @@ TEST_CASE("http_helper_header_limits") {
 TEST_CASE("http_helper_redirect") {
     string header = "HTTP/1.1 301 Moved Permanently\r\nLocation: http://other/\r\nContent-Length: 0\r\n\r\n";
     CHECK(HttpResponse::deserialize(header).code != HttpResponse::Code::UNKNOWN);
+    // Field names are case-insensitive
+    CHECK(HttpResponse::deserialize(header).getHeader("location") == "http://other/");
+    CHECK(HttpResponse::deserialize(header).getHeader("Content-Location").empty());
+
+    // A cdn may send lowercase names, and the size must still be found
+    auto lowercase = HttpResponse::deserialize("HTTP/1.1 206 Partial Content\r\ncontent-range: bytes 4-7/12\r\ncontent-length: 4\r\n\r\n");
+    CHECK(lowercase.getObjectSize() == 12);
 }
 //---------------------------------------------------------------------------
 TEST_CASE("http_helper_hostile_length") {

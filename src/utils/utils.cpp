@@ -1,4 +1,5 @@
 #include "utils/utils.hpp"
+#include <algorithm>
 #include <cassert>
 #include <charconv>
 #include <stdexcept>
@@ -100,6 +101,13 @@ string decodeUrlParameters(string_view decode)
         }
     }
     return result;
+}
+//---------------------------------------------------------------------------
+bool equalsIgnoreCase(string_view lhs, string_view rhs)
+// Compares case-insensitive strings
+{
+    auto sameLetter = [](char l, char r) { return toLowerAscii(l) == toLowerAscii(r); };
+    return lhs.size() == rhs.size() && equal(lhs.begin(), lhs.end(), rhs.begin(), sameLetter);
 }
 //---------------------------------------------------------------------------
 string encodeUrlPath(const string& encode)

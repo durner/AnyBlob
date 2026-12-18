@@ -1,4 +1,5 @@
 #include "network/http_response.hpp"
+#include "utils/utils.hpp"
 #include <chrono>
 #include <map>
 #include <stdexcept>
@@ -14,30 +15,40 @@ namespace anyblob::network {
 //---------------------------------------------------------------------------
 using namespace std;
 //---------------------------------------------------------------------------
+string_view HttpResponse::getHeader(string_view name) const
+// Get a header value by its case-insensitive name, empty when absent
+{
+    for (const auto& [key, value] : headers) {
+        if (utils::equalsIgnoreCase(key, name))
+            return value;
+    }
+    return {};
+}
+//---------------------------------------------------------------------------
 uint64_t HttpResponse::getObjectSize() const
 // Get the size of the object
 {
     uint64_t size = 0;
     // A ranged response reports the total size behind the slash
-    if (auto it = headers.find("Content-Range"); it != headers.end()) {
-        if (auto pos = it->second.find_last_of('/'); pos != string::npos)
-            from_chars(it->second.data() + pos + 1, it->second.data() + it->second.size(), size);
+    if (auto range = getHeader("Content-Range"); !range.empty()) {
+        if (auto pos = range.find_last_of('/'); pos != string_view::npos)
+            from_chars(range.data() + pos + 1, range.data() + range.size(), size);
         return size;
     }
-    if (auto it = headers.find("Content-Length"); it != headers.end())
-        from_chars(it->second.data(), it->second.data() + it->second.size(), size);
+    if (auto length = getHeader("Content-Length"); !length.empty())
+        from_chars(length.data(), length.data() + length.size(), size);
     return size;
 }
 //---------------------------------------------------------------------------
 chrono::seconds HttpResponse::retryAfter() const
 // Get the delay the endpoint asks for
 {
-    auto it = headers.find("Retry-After");
-    if (it == headers.end())
+    auto delay = getHeader("Retry-After");
+    if (delay.empty())
         return chrono::seconds(0);
     uint32_t seconds = 0;
-    auto parsed = from_chars(it->second.data(), it->second.data() + it->second.size(), seconds);
-    if (parsed.ec != errc() || parsed.ptr != it->second.data() + it->second.size())
+    auto parsed = from_chars(delay.data(), delay.data() + delay.size(), seconds);
+    if (parsed.ec != errc() || parsed.ptr != delay.data() + delay.size())
         return chrono::seconds(0);
     return chrono::seconds(seconds);
 }

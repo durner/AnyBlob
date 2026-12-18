@@ -29,6 +29,8 @@ std::string encodeUrlParameters(const std::string& encode);
 std::string decodeUrlParameters(std::string_view decode);
 /// Encode url path keeping the segment separators
 std::string encodeUrlPath(const std::string& encode);
+/// Compares case-insensitive strings
+bool equalsIgnoreCase(std::string_view lhs, std::string_view rhs);
 /// Encode everything from binary representation to hex
 std::string hexEncode(const uint8_t* input, uint64_t length, bool upper = false);
 /// Encode everything from binary representation to base64
