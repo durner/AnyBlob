@@ -31,6 +31,7 @@ struct HttpResponse {
         PARTIAL_CONTENT_206,
         MOVED_PERMANENTLY_301,
         FOUND_302,
+        SEE_OTHER_303,
         TEMPORARY_REDIRECT_307,
         PERMANENT_REDIRECT_308,
         BAD_REQUEST_400,
@@ -68,6 +69,7 @@ struct HttpResponse {
             case Code::PARTIAL_CONTENT_206: return "206 Partial Content";
             case Code::MOVED_PERMANENTLY_301: return "301 Moved Permanently";
             case Code::FOUND_302: return "302 Found";
+            case Code::SEE_OTHER_303: return "303 See Other";
             case Code::TEMPORARY_REDIRECT_307: return "307 Temporary Redirect";
             case Code::PERMANENT_REDIRECT_308: return "308 Permanent Redirect";
             case Code::BAD_REQUEST_400: return "400 Bad Request";
@@ -96,6 +98,7 @@ struct HttpResponse {
             case Code::PARTIAL_CONTENT_206: return 206;
             case Code::MOVED_PERMANENTLY_301: return 301;
             case Code::FOUND_302: return 302;
+            case Code::SEE_OTHER_303: return 303;
             case Code::TEMPORARY_REDIRECT_307: return 307;
             case Code::PERMANENT_REDIRECT_308: return 308;
             case Code::BAD_REQUEST_400: return 400;

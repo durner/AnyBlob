@@ -146,6 +146,11 @@ TEST_CASE("http_helper_redirect") {
     // A cdn may send lowercase names, and the size must still be found
     auto lowercase = HttpResponse::deserialize("HTTP/1.1 206 Partial Content\r\ncontent-range: bytes 4-7/12\r\ncontent-length: 4\r\n\r\n");
     CHECK(lowercase.getObjectSize() == 12);
+
+    auto seeOther = HttpResponse::deserialize("HTTP/1.1 303 See Other\r\nLocation: /a\r\n\r\n").code;
+    CHECK(seeOther == HttpResponse::Code::SEE_OTHER_303);
+    CHECK(!HttpResponse::checkSuccess(seeOther));
+    CHECK(!HttpResponse::checkRetryable(seeOther));
 }
 //---------------------------------------------------------------------------
 TEST_CASE("http_helper_hostile_length") {
