@@ -110,12 +110,14 @@ bool equalsIgnoreCase(string_view lhs, string_view rhs)
     return lhs.size() == rhs.size() && equal(lhs.begin(), lhs.end(), rhs.begin(), sameLetter);
 }
 //---------------------------------------------------------------------------
-string encodeUrlPath(const string& encode)
+string encodeUrlPath(const string& encode, bool isEncoded)
 // Encodes a url path keeping the segment separators
 {
     string result;
     for (auto c : encode) {
-        if (isAlnumAscii(c) || c == '-' || c == '_' || c == '.' || c == '~' || c == '/')
+        // An already encoded url only needs escapes where it breaks the request line
+        const bool keep = isEncoded ? (c > ' ' && c < 127) : (isAlnumAscii(c) || c == '-' || c == '_' || c == '.' || c == '~' || c == '/');
+        if (keep)
             result += c;
         else {
             result += "%";

@@ -28,6 +28,14 @@ TEST_CASE("http") {
     dv = provider->getRequest("a\r\nX-Injected: 1\r\n\r\nGET /other", p);
     auto splitRequest = string(reinterpret_cast<char*>(dv->data()), dv->size());
     CHECK(splitRequest.find("\r\n\r\n") == splitRequest.size() - 4);
+
+    // A url is already encoded, so only what breaks the request line is escaped
+    dv = provider->getRequest("dir/a%20b?X-Sig=a%2Fb&e=1 2", p);
+    auto signedRequest = string(reinterpret_cast<char*>(dv->data()), dv->size());
+    CHECK(signedRequest.starts_with("GET /dir/a%20b?X-Sig=a%2Fb&e=1%202 HTTP/1.1\r\n"));
+    dv = provider->getRequest("year=2024/a b\xC3\xBC", p);
+    auto pathRequest = string(reinterpret_cast<char*>(dv->data()), dv->size());
+    CHECK(pathRequest.starts_with("GET /year=2024/a%20b%C3%BC HTTP/1.1\r\n"));
 }
 //---------------------------------------------------------------------------
 } // namespace anyblob::cloud::test
