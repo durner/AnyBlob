@@ -119,6 +119,16 @@ uint64_t MessageResult::getResponseCodeNumber() const
     return 0;
 }
 //---------------------------------------------------------------------------
+std::string_view MessageResult::getHeader(std::string_view name) const
+// Get a response header if present by its case-insensitive name
+{
+    if (originError)
+        return originError->getHeader(name);
+    else if (response)
+        return response->response.getHeader(name);
+    return {};
+}
+//---------------------------------------------------------------------------
 std::string_view MessageResult::getErrorResponse() const
 // Get the error header
 {
