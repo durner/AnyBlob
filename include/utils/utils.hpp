@@ -19,6 +19,10 @@ namespace anyblob::utils {
 #define verify(expression) ((void) (expression))
 #endif
 //---------------------------------------------------------------------------
+/// Convert an ASCII letter to lower case
+constexpr char toLowerAscii(char c) { return (c >= 'A' && c <= 'Z') ? static_cast<char>(c - 'A' + 'a') : c; }
+/// Check for an ASCII letter or digit
+constexpr bool isAlnumAscii(char c) { return (c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z'); }
 /// Encode url special characters in %HEX
 std::string encodeUrlParameters(const std::string& encode);
 /// Decode url special characters from %HEX

@@ -1,7 +1,7 @@
 #include "network/http_helper.hpp"
+#include "utils/utils.hpp"
 #include <algorithm>
 #include <cassert>
-#include <cctype>
 #include <charconv>
 #include <cstring>
 #include <stdexcept>
@@ -22,7 +22,7 @@ using namespace std;
 static bool equalsIgnoreCase(string_view lhs, string_view rhs)
 // Compares case-insensitive strings
 {
-    auto sameLetter = [](char l, char r) { return tolower(static_cast<unsigned char>(l)) == tolower(static_cast<unsigned char>(r)); };
+    auto sameLetter = [](char l, char r) { return utils::toLowerAscii(l) == utils::toLowerAscii(r); };
     return lhs.size() == rhs.size() && equal(lhs.begin(), lhs.end(), rhs.begin(), sameLetter);
 }
 //---------------------------------------------------------------------------

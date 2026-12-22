@@ -99,7 +99,7 @@ string AzureSigner::createSignedRequest(const string& accountName, const string&
         auto it = request.headers.begin();
         while (it != request.headers.end()) {
             string key = it->first;
-            transform(key.begin(), key.end(), key.begin(), [](unsigned char c) { return tolower(c); });
+            transform(key.begin(), key.end(), key.begin(), utils::toLowerAscii);
             string& val = it->second;
             sorted.emplace(key, val);
             ++it;
