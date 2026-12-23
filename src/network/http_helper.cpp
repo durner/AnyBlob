@@ -1,7 +1,6 @@
 #include "network/http_helper.hpp"
-#include <algorithm>
+#include "utils/utils.hpp"
 #include <cassert>
-#include <cctype>
 #include <charconv>
 #include <cstring>
 #include <stdexcept>
@@ -19,13 +18,6 @@ namespace anyblob::network {
 //---------------------------------------------------------------------------
 using namespace std;
 //---------------------------------------------------------------------------
-static bool equalsIgnoreCase(string_view lhs, string_view rhs)
-// Compares case-insensitive strings
-{
-    auto sameLetter = [](char l, char r) { return tolower(static_cast<unsigned char>(l)) == tolower(static_cast<unsigned char>(r)); };
-    return lhs.size() == rhs.size() && equal(lhs.begin(), lhs.end(), rhs.begin(), sameLetter);
-}
-//---------------------------------------------------------------------------
 HttpHelper::Info HttpHelper::detect(string_view header)
 // Detect the protocol
 {
@@ -41,9 +33,9 @@ HttpHelper::Info HttpHelper::detect(string_view header)
     info.headerLength = static_cast<uint32_t>(end + headerEnd.size());
 
     for (auto& keyValue : info.response.headers) {
-        if (equalsIgnoreCase(transferEncoding, keyValue.first) && equalsIgnoreCase(chunkedEncoding, keyValue.second)) {
+        if (utils::equalsIgnoreCase(transferEncoding, keyValue.first) && utils::equalsIgnoreCase(chunkedEncoding, keyValue.second)) {
             info.encoding = Encoding::ChunkedEncoding;
-        } else if (equalsIgnoreCase(contentLength, keyValue.first) && info.encoding != Encoding::ChunkedEncoding) {
+        } else if (utils::equalsIgnoreCase(contentLength, keyValue.first) && info.encoding != Encoding::ChunkedEncoding) {
             auto parsed = from_chars(keyValue.second.data(), keyValue.second.data() + keyValue.second.size(), info.length);
             if (parsed.ec != errc() || parsed.ptr != keyValue.second.data() + keyValue.second.size())
                 throw runtime_error("Invalid HTTP content length");

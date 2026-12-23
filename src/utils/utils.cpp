@@ -1,4 +1,5 @@
 #include "utils/utils.hpp"
+#include <algorithm>
 #include <cassert>
 #include <charconv>
 #include <stdexcept>
@@ -61,12 +62,12 @@ pair<unique_ptr<uint8_t[]>, uint64_t> base64Decode(const uint8_t* input, uint64_
 string hexEncode(const uint8_t* input, uint64_t length, bool upper)
 // Encodes a string as a hex string
 {
-    const char hex[] = "0123456789abcdef";
+    const char* hex = upper ? "0123456789ABCDEF" : "0123456789abcdef";
     string output;
     output.reserve(length << 1);
     for (auto i = 0u; i < length; i++) {
-        output.push_back(upper ? static_cast<char>(toupper(hex[input[i] >> 4])) : hex[input[i] >> 4]);
-        output.push_back(upper ? static_cast<char>(toupper(hex[input[i] & 15])) : hex[input[i] & 15]);
+        output.push_back(hex[input[i] >> 4]);
+        output.push_back(hex[input[i] & 15]);
     }
     return output;
 }
@@ -76,7 +77,7 @@ string encodeUrlParameters(const string& encode)
 {
     string result;
     for (auto c : encode) {
-        if (isalnum(c) || c == '-' || c == '_' || c == '.' || c == '~')
+        if (isAlnumAscii(c) || c == '-' || c == '_' || c == '.' || c == '~')
             result += c;
         else {
             result += "%";
@@ -102,12 +103,21 @@ string decodeUrlParameters(string_view decode)
     return result;
 }
 //---------------------------------------------------------------------------
-string encodeUrlPath(const string& encode)
+bool equalsIgnoreCase(string_view lhs, string_view rhs)
+// Compares case-insensitive strings
+{
+    auto sameLetter = [](char l, char r) { return toLowerAscii(l) == toLowerAscii(r); };
+    return lhs.size() == rhs.size() && equal(lhs.begin(), lhs.end(), rhs.begin(), sameLetter);
+}
+//---------------------------------------------------------------------------
+string encodeUrlPath(const string& encode, bool isEncoded)
 // Encodes a url path keeping the segment separators
 {
     string result;
     for (auto c : encode) {
-        if (isalnum(c) || c == '-' || c == '_' || c == '.' || c == '~' || c == '/')
+        // An already encoded url only needs escapes where it breaks the request line
+        const bool keep = isEncoded ? (c > ' ' && c < 127) : (isAlnumAscii(c) || c == '-' || c == '_' || c == '.' || c == '~' || c == '/');
+        if (keep)
             result += c;
         else {
             result += "%";

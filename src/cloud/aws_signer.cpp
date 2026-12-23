@@ -67,7 +67,7 @@ void AWSSigner::encodeCanonicalRequest(network::HttpRequest& request, StringToSi
         auto it = request.headers.begin();
         while (it != request.headers.end()) {
             string val = it->first;
-            transform(val.begin(), val.end(), val.begin(), [](unsigned char c) { return tolower(c); });
+            transform(val.begin(), val.end(), val.begin(), utils::toLowerAscii);
             sorted.emplace(val, it->second);
             ++it;
         }

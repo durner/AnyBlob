@@ -24,6 +24,29 @@ TEST_CASE("utils") {
     REQUIRE(!plain.compare(res));
 }
 //---------------------------------------------------------------------------
+TEST_CASE("to_lower_ascii") {
+    // Only the ASCII upper case letters change
+    for (auto i = 0; i != 256; i++) {
+        auto c = static_cast<char>(i);
+        auto expected = (i >= 65 && i <= 90) ? static_cast<char>(i + 32) : c;
+        REQUIRE(utils::toLowerAscii(c) == expected);
+    }
+}
+//---------------------------------------------------------------------------
+TEST_CASE("is_alnum_ascii") {
+    string_view alnum = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+    for (auto i = 0; i != 256; i++) {
+        auto c = static_cast<char>(i);
+        REQUIRE(utils::isAlnumAscii(c) == (alnum.find(c) != string_view::npos));
+    }
+}
+//---------------------------------------------------------------------------
+TEST_CASE("hex_encode") {
+    const uint8_t data[] = {0x01, 0x23, 0x45, 0x67, 0x89, 0xAB, 0xCD, 0xEF};
+    REQUIRE(utils::hexEncode(data, sizeof(data)) == "0123456789abcdef");
+    REQUIRE(utils::hexEncode(data, sizeof(data), true) == "0123456789ABCDEF");
+}
+//---------------------------------------------------------------------------
 TEST_CASE("url_parameters") {
     // The encoding of a query parameter has to be reversible
     string key = "dir/sub/file.parquet";
@@ -32,6 +55,9 @@ TEST_CASE("url_parameters") {
     string token = "1ueGcxLPRx1Tr/XYExHnhbYLgveDs2J/wm36Hy4vbOwM=";
     REQUIRE(utils::decodeUrlParameters(utils::encodeUrlParameters(token)) == token);
     REQUIRE(utils::decodeUrlParameters("plain") == "plain");
+    // Non-ASCII bytes are always escaped
+    REQUIRE(utils::encodeUrlParameters("azAZ09\xC3\xA4") == "azAZ09%C3%A4");
+    REQUIRE(utils::encodeUrlPath("azAZ09/\xC3\xA4") == "azAZ09/%C3%A4");
     // An incomplete escape stays untouched
     REQUIRE(utils::decodeUrlParameters("%2") == "%2");
     REQUIRE(utils::decodeUrlParameters("100%") == "100%");

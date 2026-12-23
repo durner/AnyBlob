@@ -19,12 +19,18 @@ namespace anyblob::utils {
 #define verify(expression) ((void) (expression))
 #endif
 //---------------------------------------------------------------------------
+/// Convert an ASCII letter to lower case
+constexpr char toLowerAscii(char c) { return (c >= 'A' && c <= 'Z') ? static_cast<char>(c - 'A' + 'a') : c; }
+/// Check for an ASCII letter or digit
+constexpr bool isAlnumAscii(char c) { return (c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z'); }
 /// Encode url special characters in %HEX
 std::string encodeUrlParameters(const std::string& encode);
 /// Decode url special characters from %HEX
 std::string decodeUrlParameters(std::string_view decode);
 /// Encode url path keeping the segment separators
-std::string encodeUrlPath(const std::string& encode);
+std::string encodeUrlPath(const std::string& encode, bool isEncoded = false);
+/// Compares case-insensitive strings
+bool equalsIgnoreCase(std::string_view lhs, std::string_view rhs);
 /// Encode everything from binary representation to hex
 std::string hexEncode(const uint8_t* input, uint64_t length, bool upper = false);
 /// Encode everything from binary representation to base64
